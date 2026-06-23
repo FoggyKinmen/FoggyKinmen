@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <title>霧中的金門</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <style>
+    *,::before,::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --gold:#c9a84c; --gold2:rgba(201,168,76,.18); --gold3:rgba(201,168,76,.07);
+      --red:#e74c3c;  --green:#27ae60; --blue:#3498db;
+      --panel:rgba(10,18,28,.92); --border:rgba(201,168,76,.18);
+      --text:#e8dcc8; --dim:#6a7e90; --r:7px;
+    }
+    html,body{width:100%;height:100%;overflow:hidden;background:#050c14;color:var(--text);
+      font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;user-select:none;}
+    #bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
+
+    /* ── LAYOUT ── */
+    #layout{
+      position:fixed;inset:0;z-index:10;
+      display:grid;
+      grid-template-columns:230px 1fr 210px;
+      grid-template-rows:52px 1fr 34px;
+    }
+
+    /* ── HEADER ── */
+    #hdr{
+      grid-column:1/-1;
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 18px;
+      background:rgba(5,12,20,.97);
+      border-bottom:1px solid var(--border);
+      backdrop-filter:blur(10px);
+    }
+    .title-block .sub{font-size:10px;color:var(--dim);letter-spacing:2px;}
+    .title-block .main{font-size:19px;font-weight:700;color:var(--gold);letter-spacing:5px;
+      text-shadow:0 0 18px rgba(201,168,76,.45);}
+    .hdr-mid{display:flex;align-items:center;gap:10px;}
+    .pill{border-radius:20px;padding:3px 14px;font-size:12px;border:1px solid;}
+    .pill-round{background:var(--gold2);border-color:var(--gold);color:var(--gold);}
+    .pill-phase{background:rgba(52,152,219,.1);border-color:rgba(52,152,219,.3);color:#7eb8e8;}
+    .pill-phase.day{background:rgba(241,196,15,.08);border-color:rgba(241,196,15,.3);color:#f1c40f;}
+    .pill-host{background:rgba(231,76,60,.1);border-color:rgba(231,76,60,.3);color:#e74c3c;font-size:10px;}
+    .pill-player{background:rgba(39,174,96,.08);border-color:rgba(39,174,96,.3);color:#2ecc71;font-size:10px;}
+    .pill-room{background:rgba(52,152,219,.08);border-color:rgba(52,152,219,.3);color:#7eb8e8;font-size:10px;letter-spacing:1px;cursor:pointer;}
+    .pill-room:hover{background:rgba(52,152,219,.18);}
+    .hdr-right{display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);}
+    .conn-dot{width:7px;height:7px;border-radius:50%;background:#e74c3c;display:inline-block;}
+    .conn-dot.ok{background:#2ecc71;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+    /* ── LEFT ── */
+    #left{
+      grid-column:1;grid-row:2;
+      background:var(--panel);border-right:1px solid var(--border);
+      backdrop-filter:blur(14px);overflow-y:auto;padding:12px;
+      display:flex;flex-direction:column;gap:10px;
+    }
+
+    /* ── CENTER ── */
+    #center{grid-column:2;grid-row:2;overflow:hidden;position:relative;}
+    .center-notice{
+      position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
+      background:rgba(5,12,20,.7);border:1px solid var(--border);border-radius:20px;
+      padding:5px 16px;font-size:11px;color:var(--dim);backdrop-filter:blur(6px);
+      white-space:nowrap;
+    }
+    #overviewBox{
+      position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+      display:none;z-index:5;
+    }
+    #overviewBox img{width:170px;border-radius:8px;border:2px solid var(--gold);
+      box-shadow:0 4px 28px rgba(0,0,0,.7);}
+
+    /* ── RIGHT ── */
+    #right{
+      grid-column:3;grid-row:2;
+      background:var(--panel);border-left:1px solid var(--border);
+      backdrop-filter:blur(14px);overflow-y:auto;padding:12px;
+      display:flex;flex-direction:column;gap:8px;
+    }
+
+    /* ── STATUS BAR ── */
+    #sbar{
+      grid-column:1/-1;grid-row:3;
+      background:rgba(5,12,20,.97);border-top:1px solid var(--border);
+      display:flex;align-items:center;padding:0 14px;gap:16px;font-size:11px;color:var(--dim);
+    }
+    #sbar .latest{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+    #sbar .total{color:var(--gold);}
+
+    /* ── SECTION LABEL ── */
+    .lbl{font-size:10px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;
+      padding-bottom:5px;border-bottom:1px solid var(--border);margin-bottom:7px;}
+
+    /* ── RESOURCE BARS ── */
+    .res{background:rgba(255,255,255,.03);border:1px solid var(--border);
+      border-radius:var(--r);padding:8px 10px;position:relative;overflow:hidden;}
+    .res::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
+    .res.food::before{background:#6fcf97;}.res.moral::before{background:#e74c3c;}
+    .res.def::before{background:#5b9bd5;}
+    .res-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+    .res-name{font-size:11px;color:var(--dim);}
+    .res-val{font-size:26px;font-weight:700;line-height:1;transition:color .3s;}
+    .ok{color:#6fcf97;}.warn{color:#f0a500;}.crit{color:#e74c3c;}
+    .bar{height:4px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden;margin-bottom:6px;}
+    .bf{height:100%;border-radius:2px;transition:width .5s,background .3s;}
+    .bf.ok{background:linear-gradient(90deg,#4fcf70,#6fcf97);}
+    .bf.warn{background:linear-gradient(90deg,#d07b1a,#f0a500);}
+    .bf.crit{background:linear-gradient(90deg,#b72c2c,#e74c3c);}
+    .rbtns{display:flex;gap:4px;}
+    .rb{flex:1;height:22px;border-radius:4px;background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.1);color:var(--text);cursor:pointer;font-size:15px;
+      transition:background .15s;}
+    .rb:hover:not(:disabled){background:rgba(255,255,255,.12);}
+    .rb:disabled{opacity:.3;cursor:not-allowed;}
+
+    /* ── NIGHT STEPS ── */
+    .step{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;
+      border-radius:var(--r);background:rgba(255,255,255,.025);border:1px solid var(--border);
+      cursor:pointer;transition:all .18s;margin-bottom:3px;}
+    .step:hover{border-color:rgba(201,168,76,.35);}
+    .step.cur{border-color:var(--gold);background:rgba(201,168,76,.07);}
+    .step.done{opacity:.35;}
+    .sc{width:20px;height:20px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+      justify-content:center;font-size:10px;font-weight:700;background:rgba(255,255,255,.08);
+      color:var(--dim);transition:all .2s;}
+    .step.cur .sc{background:var(--gold);color:#050c14;}
+    .step.done .sc{background:#27ae60;color:#050c14;}
+    .sn{font-size:11px;font-weight:500;}
+    .sh{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.5;}
+
+    /* ── VOTE ── */
+    .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;}
+    .vopt{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);
+      border-radius:var(--r);padding:7px 8px;cursor:pointer;transition:all .15s;text-align:left;}
+    .vopt:hover:not(:disabled){border-color:var(--gold);background:var(--gold3);}
+    .vopt.sel{border-color:var(--gold);background:rgba(201,168,76,.12);}
+    .vopt:disabled{opacity:.3;cursor:not-allowed;}
+    .vname{font-size:11px;font-weight:500;}
+    .veff覆蓋{font-size:9px;color:var(--dim);margin-top:2px;line-height:1.4;}
+    .vopt.sel .vname{color:var(--gold);}
+
+    /* ── BUTTONS ── */
+    .btn{padding:5px 13px;border-radius:6px;cursor:pointer;font-size:11px;
+      font-family:inherit;transition:all .18s;border:1px solid;}
+    .bg{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold);}
+    .bg:hover:not(:disabled){background:rgba(201,168,76,.24);}
+    .br{background:rgba(231,76,60,.1);border-color:#e74c3c;color:#e74c3c;}
+    .br:hover:not(:disabled){background:rgba(231,76,60,.22);}
+    .bd{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.12);color:var(--dim);}
+    .bd:hover:not(:disabled){background:rgba(255,255,255,.09);}
+    .btn:disabled{opacity:.3;cursor:not-allowed;}
+    .brow{display:flex;gap:5px;flex-wrap:wrap;}
+
+    /* ── MY CARD ── */
+    .my-card{display:flex;align-items:center;gap:8px;
+      background:rgba(255,255,255,.03);border:1px solid var(--border);
+      border-radius:var(--r);padding:8px;}
+    .my-card img{width:44px;border-radius:4px;flex-shrink:0;}
+    .mc-name{font-size:12px;font-weight:600;color:var(--gold);}
+    .mc-team{font-size:10px;color:var(--dim);margin-top:2px;}
+
+    /* ── PLAYER CARDS ── */
+    .pc{background:rgba(255,255,255,.03);border:1px solid var(--border);
+      border-radius:var(--r);padding:7px 9px;margin-bottom:3px;
+      transition:all .18s;position:relative;overflow:hidden;}
+    .pc::after{content:'';position:absolute;top:0;right:0;width:3px;height:100%;}
+    .pc.ROC::after{background:rgba(39,174,96,.7);}.pc.CCP::after{background:rgba(231,76,60,.7);}
+    .pc.elim{opacity:.3;}.pc.suspect{border-color:rgba(231,76,60,.5);}
+    .pr{display:flex;align-items:center;gap:6px;}
+    .pav{width:26px;height:26px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;
+      justify-content:center;font-size:10px;font-weight:700;}
+    .pav.ROC{background:rgba(39,174,96,.18);color:#6fcf97;}
+    .pav.CCP{background:rgba(231,76,60,.18);color:#e74c3c;}
+    .pn{font-size:11px;font-weight:500;flex:1;}
+    .prl{font-size:9px;color:var(--dim);}
+    .ptags{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap;}
+    .tag{font-size:9px;padding:1px 6px;border-radius:20px;cursor:pointer;
+      transition:all .15s;border:1px solid;}
+    .tag-e{background:rgba(231,76,60,.1);color:#e74c3c;border-color:rgba(231,76,60,.3);}
+    .tag-e:hover{background:rgba(231,76,60,.22);}
+    .tag-s{background:rgba(241,196,15,.1);color:#f1c40f;border-color:rgba(241,196,15,.3);}
+    .tag-s:hover{background:rgba(241,196,15,.22);}
+    .tag-v{background:rgba(46,204,113,.1);color:#2ecc71;border-color:rgba(46,204,113,.3);}
+    .tag-v:hover{background:rgba(46,204,113,.22);}
+    .tag-seat{background:rgba(52,152,219,.08);color:#5dade2;border-color:rgba(52,152,219,.25);cursor:default;}
+    .tag-host{background:rgba(231,76,60,.08);color:#e74c3c;border-color:rgba(231,76,60,.25);cursor:default;}
+
+    /* ── ONLINE ── */
+    .onl{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:11px;
+      border-bottom:1px solid rgba(255,255,255,.04);}
+    .onl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+    .onl-dot.y{background:#2ecc71;}.onl-dot.n{background:#444;}
+
+    /* ── LOG ── */
+    .log-e{font-size:10px;padding:4px 8px;border-radius:4px;border-left:2px solid;
+      background:rgba(255,255,255,.02);margin-bottom:3px;line-height:1.5;}
+    .log-e.CANNON,.log-e.ELIMINATE,.log-e.EVENT{border-color:#e74c3c;}
+    .log-e.WIN{border-color:var(--gold);color:var(--gold);}
+    .log-e.VOTE,.log-e.ACTION{border-color:#27ae60;}
+    .log-e.INFO{border-color:var(--dim);}
+    .log-t{font-size:9px;color:var(--dim);margin-right:4px;}
+
+    /* ── CHAT ── */
+    #chat-box{max-height:110px;overflow-y:auto;margin-bottom:5px;
+      display:flex;flex-direction:column;gap:2px;}
+    .cmsg{font-size:11px;line-height:1.5;padding:2px 6px;
+      background:rgba(255,255,255,.02);border-radius:4px;border-left:2px solid var(--dim);}
+    .cmsg.sys{border-color:var(--gold);color:var(--gold);}
+    #chat-in{width:100%;background:rgba(255,255,255,.05);border:1px solid var(--border);
+      border-radius:4px;color:var(--text);padding:4px 8px;font-size:11px;font-family:inherit;}
+    #chat-in:focus{outline:none;border-color:var(--gold);}
+
+    /* ── TABS ── */
+    .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:8px;}
+    .tab{flex:1;padding:5px 4px;background:none;border:none;color:var(--dim);
+      font-size:11px;cursor:pointer;font-family:inherit;
+      border-bottom:2px solid transparent;transition:all .18s;}
+    .tab.on{color:var(--gold);border-bottom-color:var(--gold);}
+    .tp{display:none;}.tp.on{display:block;}
+
+    /* ── OVERLAYS ── */
+    #join-ov,#card-ov,#win-ov{
+      position:fixed;inset:0;z-index:200;
+      background:rgba(0,0,0,.88);backdrop-filter:blur(10px);
+      display:flex;align-items:center;justify-content:center;flex-direction:column;
+    }
+    #card-ov{display:none;}#card-ov.show{display:flex;}
+    #win-ov{display:none;}#win-ov.show{display:flex;}
+
+    .box{background:var(--panel);border:1px solid var(--border);border-radius:12px;
+      padding:28px 32px;text-align:center;min-width:300px;}
+    .box h2{font-size:20px;color:var(--gold);letter-spacing:3px;margin-bottom:4px;}
+    .box p{font-size:11px;color:var(--dim);margin-bottom:16px;}
+    .field{display:block;width:100%;background:rgba(255,255,255,.06);
+      border:1px solid var(--border);border-radius:5px;color:var(--text);
+      padding:8px 12px;font-size:13px;margin-bottom:8px;font-family:inherit;}
+    .field:focus{outline:none;border-color:var(--gold);}
+
+    /* lobby: mode select */
+    .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px;}
+    .mode-card{background:rgba(255,255,255,.03);border:1px solid var(--border);
+      border-radius:10px;padding:20px 14px;cursor:pointer;transition:all .2s;text-align:center;}
+    .mode-card:hover{border-color:var(--gold);background:var(--gold3);transform:translateY(-2px);}
+    .mode-card .mi{font-size:26px;margin-bottom:8px;}
+    .mode-card .mt{font-size:13px;font-weight:700;color:var(--gold);letter-spacing:1px;margin-bottom:4px;}
+    .mode-card .md{font-size:10px;color:var(--dim);line-height:1.5;}
+    .lobby-back{font-size:10px;color:var(--dim);cursor:pointer;text-decoration:underline;
+      display:inline-block;margin-top:4px;}
+    .lobby-back:hover{color:var(--gold);}
+
+    /* room code display (host) */
+    .code-display{margin:10px 0 16px;}
+    .code-label{font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:8px;}
+    .code-digits{font-size:38px;font-weight:700;letter-spacing:8px;color:var(--gold);
+      text-shadow:0 0 22px rgba(201,168,76,.5);font-family:'Courier New',monospace;}
+    .code-hint{font-size:11px;color:var(--dim);margin-top:8px;}
+
+    /* code input (join) */
+    #j-code{text-align:center;font-size:20px;letter-spacing:6px;font-family:'Courier New',monospace;}
+
+    /* card grid */
+    .card-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;
+      max-width:720px;margin:14px 0;}
+    .ci{border:2px solid var(--border);border-radius:7px;cursor:pointer;overflow:hidden;
+      transition:all .2s;background:rgba(255,255,255,.02);}
+    .ci:hover{border-color:rgba(201,168,76,.5);transform:translateY(-3px);}
+    .ci.sel{border-color:var(--gold);box-shadow:0 0 16px rgba(201,168,76,.35);}
+    .ci.na{opacity:.35;cursor:not-allowed;}.ci.na:hover{transform:none;border-color:var(--border);}
+    .ci img{width:100%;display:block;}
+    .ci-label{font-size:9px;text-align:center;padding:3px 2px;color:var(--dim);
+      background:rgba(0,0,0,.4);}
+    .ci.sel .ci-label{color:var(--gold);}
+    #card-confirm{font-size:12px;color:var(--dim);min-height:18px;margin-bottom:10px;}
+
+    /* win overlay */
+    .win-g{font-size:60px;margin-bottom:14px;animation:pop .6s cubic-bezier(.4,0,.2,1);}
+    @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+    .win-t{font-size:28px;font-weight:700;letter-spacing:4px;margin-bottom:10px;}
+    .win-s{font-size:13px;color:var(--dim);margin-bottom:22px;line-height:1.8;}
+
+    /* cannon flash */
+    #cflash{position:fixed;inset:0;z-index:500;background:rgba(231,76,60,.17);
+      pointer-events:none;opacity:0;transition:opacity .06s;}
+
+    /* scrollbar */
+    ::-webkit-scrollbar{width:3px;}
+    ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:3px;}
+  </style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div id="cflash"></div>
+
+<div id="join-ov">
+  <div class="box" id="lobby-mode">
+    <h2>霧 中 的 金 門</h2>
+    <p>1949 · 金門 · 絕密任務</p>
+    <div class="mode-grid">
+      <div class="mode-card" onclick="showLobbyStep('host')">
+        <div class="mi"></div>
+        <div class="mt">主持一場遊戲</div>
+        <div class="md">建立新房間<br>取得 6 位數代碼</div>
+      </div>
+      <div class="mode-card" onclick="showLobbyStep('join')">
+        <div class="mi"></div>
+        <div class="mt">加入一場遊戲</div>
+        <div class="md">輸入房間代碼<br>加入進行中的房間</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="box" id="lobby-host" style="display:none;">
+    <h2>主 持 一 場 遊 戲</h2>
+    <p>建立新房間，系統將給你一個 6 位數代碼</p>
+    <input id="h-host" class="field" placeholder="伺服器 IP（預設 localhost）" value="localhost">
+    <input id="h-port" class="field" placeholder="Port（預設 8765）" value="8765">
+    <input id="h-name" class="field" placeholder="你的名字" maxlength="12"
+           onkeydown="if(event.key==='Enter')doHost()">
+    <div class="brow" style="justify-content:center;margin-top:8px;">
+      <button class="btn bg" onclick="doHost()">建立房間</button>
+    </div>
+    <p id="host-err" style="color:#e74c3c;font-size:11px;margin-top:8px;min-height:16px;"></p>
+    <div class="lobby-back" onclick="showLobbyStep('mode')">← 返回</div>
+  </div>
+
+  <div class="box" id="lobby-join" style="display:none;">
+    <h2>加 入 一 場 遊 戲</h2>
+    <p>輸入主持人提供的 6 位數房間代碼</p>
+    <input id="j-host" class="field" placeholder="伺服器 IP（預設 localhost）" value="localhost">
+    <input id="j-port" class="field" placeholder="Port（預設 8765）" value="8765">
+    <input id="j-code" class="field" placeholder="房間代碼（6位數）" maxlength="6" inputmode="numeric"
+           oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)">
+    <input id="j-name" class="field" placeholder="你的名字" maxlength="12"
+           onkeydown="if(event.key==='Enter')doJoinRoom()">
+    <div class="brow" style="justify-content:center;margin-top:8px;">
+      <button class="btn bg" onclick="doJoinRoom()">加入房間</button>
+    </div>
+    <p id="join-err" style="color:#e74c3c;font-size:11px;margin-top:8px;min-height:16px;"></p>
+    <div class="lobby-back" onclick="showLobbyStep('mode')">← 返回</div>
+  </div>
+
+  <div class="box" id="lobby-code" style="display:none;">
+    <h2>房 間 已 建 立</h2>
+    <p>把這個代碼分享給其他玩家</p>
+    <div class="code-display">
+      <div class="code-label">房 間 代 碼</div>
+      <div class="code-digits" id="codeDigits">------</div>
+    </div>
+    <div class="code-hint">其他玩家選擇「加入一場遊戲」並輸入此代碼即可加入</div>
+    <div class="brow" style="justify-content:center;margin-top:16px;">
+      <button class="btn bg" onclick="enterGameFromLobby()">繼續 →</button>
+    </div>
+  </div>
+</div>
+
+<div id="card-ov">
+  <h2 style="color:var(--gold);letter-spacing:3px;margin-bottom:4px;">選擇你的角色卡</h2>
+  <p style="color:var(--dim);font-size:11px;">點擊卡片預覽，再點「確認」加入</p>
+  <div class="card-grid" id="cardGrid"></div>
+  <div id="card-confirm"></div>
+  <div class="brow">
+    <button class="btn bg" onclick="confirmCard()">確認選擇</button>
+    <button class="btn bd" onclick="skipCard()">略過</button>
+  </div>
+</div>
+
+<div id="win-ov">
+  <div class="win-g" id="winG"></div>
+  <div class="win-t" id="winT"></div>
+  <div class="win-s" id="winS"></div>
+  <button class="btn bg" onclick="document.getElementById('win-ov').classList.remove('show')">返回</button>
+</div>
+
+<div id="layout">
+
+  <header id="hdr">
+    <div class="title-block">
+      <div class="sub">1 9 4 9 · 金 門 · 絕 密 任 務</div>
+      <div class="main">霧 中 的 金 門</div>
+    </div>
+    <div class="hdr-mid">
+      <span class="pill pill-round">第 <span id="hRound">1</span> 回合 / 共 6 回合</span>
+      <span class="pill pill-phase" id="hPhase"> 夜間行動</span>
+      <span class="pill" id="roleTag" style="display:none;"></span>
+      <span class="pill pill-room" id="roomTag" style="display:none;"></span>
+    </div>
+    <div class="hdr-right">
+      <span class="conn-dot" id="connDot"></span>
+      <span id="connLabel">未連線</span>
+      <span id="mySeat" style="color:var(--gold);font-weight:700;margin-left:3px;"></span>
+    </div>
+  </header>
+
+  <aside id="left">
+
+    <div class="lbl">我的角色卡</div>
+    <div class="my-card" id="myCardBox" style="display:none;">
+      <img id="myCardImg" src="" alt="">
+      <div><div class="mc-name" id="myCardName"></div><div class="mc-team" id="myCardTeam"></div></div>
+      <button class="btn bd" style="margin-left:auto;font-size:10px;" onclick="reopenCards()">換牌</button>
+    </div>
+    <div id="myCardEmpty" style="font-size:11px;color:var(--dim);padding:4px 0 8px;">
+      尚未選擇角色卡
+    </div>
+
+    <div class="lbl">資源狀況</div>
+    <div class="res food" style="margin-bottom:5px;">
+      <div class="res-top"><span class="res-name"> 糧食</span><span class="res-val ok" id="rFood">6</span></div>
+      <div class="bar"><div class="bf ok" id="bFood" style="width:100%"></div></div>
+      <div class="rbtns">
+        <button class="rb host-ctrl" onclick="adjRes('food',-1)">−</button>
+        <button class="rb host-ctrl" onclick="adjRes('food',1)">＋</button>
+      </div>
+    </div>
+    <div class="res moral" style="margin-bottom:5px;">
+      <div class="res-top"><span class="res-name"> 民心</span><span class="res-val ok" id="rMoral">6</span></div>
+      <div class="bar"><div class="bf ok" id="bMoral" style="width:100%"></div></div>
+      <div class="rbtns">
+        <button class="rb host-ctrl" onclick="adjRes('moral',-1)">−</button>
+        <button class="rb host-ctrl" onclick="adjRes('moral',1)">＋</button>
+      </div>
+    </div>
+    <div class="res def" style="margin-bottom:10px;">
+      <div class="res-top"><span class="res-name"> 防禦</span><span class="res-val ok" id="rDef">6</span></div>
+      <div class="bar"><div class="bf ok" id="bDef" style="width:100%"></div></div>
+      <div class="rbtns">
+        <button class="rb host-ctrl" onclick="adjRes('def',-1)">−</button>
+        <button class="rb host-ctrl" onclick="adjRes('def',1)">＋</button>
+      </div>
+    </div>
+
+    <div class="lbl"> 夜間流程</div>
+    <div id="nightSteps" style="margin-bottom:6px;"></div>
+    <div class="brow" style="margin-bottom:10px;">
+      <button class="btn bg host-ctrl" onclick="sendCmd('n')">完成此步驟 →</button>
+      <button class="btn bd host-ctrl" onclick="sendCmd('day')"> 白天</button>
+    </div>
+
+    <div class="lbl"> 白天集體行動</div>
+    <div class="vgrid" id="voteGrid"></div>
+    <div class="brow" style="margin-bottom:10px;">
+      <button class="btn bg host-ctrl" onclick="confirmVote()">確認行動</button>
+      <button class="btn bd host-ctrl" onclick="clearVote()">清除</button>
+    </div>
+
+    <div class="brow">
+      <button class="btn bg host-ctrl" style="flex:1" onclick="sendCmd('next')">▶ 下一回合</button>
+      <button class="btn br host-ctrl" onclick="sendCmd('win')">判勝</button>
+    </div>
+    <div class="brow" style="margin-top:5px;">
+      <button class="btn bd host-ctrl" style="flex:1" onclick="sendCmd('reset')">↺ 重置</button>
+    </div>
+
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border);">
+      <button class="btn bd" style="width:100%;font-size:10px;"
+              onclick="toggleOverview()">查看遊戲總覽卡 #12</button>
+    </div>
+  </aside>
+
+  <div id="center">
+    <div class="center-notice"></div>
+    <div id="overviewBox">
+      <img src="resources/12.png" alt="遊戲總覽">
+    </div>
+  </div>
+
+  <aside id="right">
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('p',this)">玩家</button>
+      <button class="tab" onclick="switchTab('o',this)">連線</button>
+      <button class="tab" onclick="switchTab('l',this)">紀錄</button>
+    </div>
+
+    <div class="tp on" id="tp-p">
+      <div class="lbl">角色狀態</div>
+      <div id="playersGrid"></div>
+    </div>
+    <div class="tp" id="tp-o">
+      <div class="lbl">線上玩家</div>
+      <div id="onlineList"></div>
+    </div>
+    <div class="tp" id="tp-l">
+      <div class="lbl">事件紀錄</div>
+      <div id="logList"></div>
+    </div>
+
+    <div style="margin-top:auto;padding-top:8px;border-top:1px solid var(--border);">
+      <div class="lbl">聊天室</div>
+      <div id="chat-box"></div>
+      <input id="chat-in" placeholder="Enter 送出…"
+             onkeydown="if(event.key==='Enter')sendChat()">
+    </div>
+  </aside>
+
+  <div id="sbar">
+    <span><span class="conn-dot ok" style="width:5px;height:5px;"></span> 系統就緒</span>
+    <div class="latest" id="latestLog">等待遊戲事件…</div>
+    <span class="total" id="resTotal">資源總和：18</span>
+  </div>
+
+</div>
+
+<script>
+  /* ═══════════════════════ THREE.JS ═══════════════════════ */
+  (function(){
+    const cv=document.getElementById('bg');
+    const rdr=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
+    rdr.setPixelRatio(Math.min(devicePixelRatio,2));
+    rdr.setClearColor(0,0);
+
+    const sc=new THREE.Scene();
+    sc.fog=new THREE.FogExp2(0x0a1520,.03);
+    const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,200);
+    cam.position.set(0,5,22);cam.lookAt(0,0,0);
+
+    sc.add(new THREE.AmbientLight(0x1a2a40,1.3));
+    const dl=new THREE.DirectionalLight(0xc9a84c,.7);dl.position.set(5,10,5);sc.add(dl);
+    const fl=new THREE.DirectionalLight(0x4488bb,.3);fl.position.set(-8,2,-5);sc.add(fl);
+
+    /* ocean */
+    const og=new THREE.PlaneGeometry(80,80,60,60);
+    const om=new THREE.MeshStandardMaterial({color:0x0a1f35,roughness:.9,metalness:.1,transparent:true,opacity:.8});
+    const ocean=new THREE.Mesh(og,om);ocean.rotation.x=-Math.PI/2;ocean.position.y=-4;sc.add(ocean);
+    const op=og.attributes.position,ob=new Float32Array(op.array);
+
+    /* island (已修正 Object.assign 唯讀屬性錯誤) */
+    const island = new THREE.Mesh(new THREE.ConeGeometry(4,2,8), new THREE.MeshStandardMaterial({color:0x1a3020,roughness:1}));
+    island.position.set(-12,-3,-6);
+    sc.add(island);
+
+    /* lighthouse */
+    const lh=new THREE.Mesh(new THREE.CylinderGeometry(.15,.28,2.5,8),
+      new THREE.MeshStandardMaterial({color:0xddd0a0,roughness:.8}));
+    lh.position.set(9,-3,-10);sc.add(lh);
+    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.02,.7,14,6,1,true),
+      new THREE.MeshBasicMaterial({color:0xc9a84c,transparent:true,opacity:.06,side:THREE.DoubleSide}));
+    beam.position.set(9,4,-10);sc.add(beam);
+
+    /* supply ship */
+    const ship=new THREE.Mesh(new THREE.BoxGeometry(3,.5,1.2),
+      new THREE.MeshStandardMaterial({color:0x3a5a3a,roughness:.8}));
+    ship.position.set(-8,-3.5,6);sc.add(ship);
+
+    /* cannonballs */
+    const bg2=new THREE.SphereGeometry(.2,8,8);
+    const bm2=new THREE.MeshStandardMaterial({color:0x555,roughness:.7,metalness:.5});
+    const balls=Array.from({length:8},()=>{
+      const m=new THREE.Mesh(bg2,bm2);
+      m.position.set((Math.random()-.5)*22,Math.random()*4-1,(Math.random()-.5)*14);
+      m.userData={vx:(Math.random()-.5)*.02,vz:(Math.random()-.5)*.016,
+        rx:Math.random()*.022,ry:Math.random()*.02};
+      sc.add(m);return m;
+    });
+
+    const soldiers=Array.from({length:3},(_,i)=>{
+      const g=new THREE.Group();
+
+      // 建立身體 Mesh
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(.12,.14,.45,6),
+        new THREE.MeshStandardMaterial({color:0x3a6a3a})
+      );
+      // 安全地設定 position（或者因為是 0,0,0 其實不設也可以）
+      body.position.set(0,0,0);
+      g.add(body);
+
+      // 建立頭部 Mesh
+      const h=new THREE.Mesh(new THREE.SphereGeometry(.12,6,6),
+        new THREE.MeshStandardMaterial({color:0xc8a878}));
+      h.position.y=.35;
+      g.add(h);
+
+      g.position.set(-6+i*1.2,-3.5,6.5);
+      sc.add(g);
+      return{grp:g,ph:i*(Math.PI*2/3)};
+    });
+
+    window.addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;
+      cam.updateProjectionMatrix();rdr.setSize(innerWidth,innerHeight);});
+    rdr.setSize(innerWidth,innerHeight);
+
+    window._cannonFire=function(){
+      const f=document.getElementById('cflash');f.style.opacity=1;setTimeout(()=>f.style.opacity=0,220);
+      balls.forEach(b=>{b.userData.vx=(Math.random()-.5)*.18;b.userData.vz=(Math.random()-.5)*.14;});
+      setTimeout(()=>balls.forEach(b=>{b.userData.vx=(Math.random()-.5)*.02;b.userData.vz=(Math.random()-.5)*.016;}),2200);
+      const puff=new THREE.Mesh(new THREE.SphereGeometry(.4,8,8),
+        new THREE.MeshBasicMaterial({color:0xff8800,transparent:true,opacity:.8}));
+      puff.position.set((Math.random()-.5)*10,-2,(Math.random()-.5)*8);sc.add(puff);
+      let lf=1;const ex=setInterval(()=>{lf-=.07;puff.scale.setScalar(1+(1-lf)*3);
+        puff.material.opacity=lf*.8;if(lf<=0){sc.remove(puff);clearInterval(ex);}},30);
+    };
+
+    let t=0;(function anim(){requestAnimationFrame(anim);t+=.012;
+      for(let i=0;i<op.count;i++){const x=ob[i*3],z=ob[i*3+2];
+        op.array[i*3+1]=Math.sin(x*.3+t)*.28+Math.cos(z*.25+t*.7)*.2;}
+      op.needsUpdate=true;
+      balls.forEach(b=>{b.position.x+=b.userData.vx;
+        b.position.y+=Math.sin(t*1.3+b.userData.rx*80)*.005;
+        b.position.z+=b.userData.vz;b.rotation.x+=b.userData.rx;b.rotation.y+=b.userData.ry;
+        if(Math.abs(b.position.x)>16)b.userData.vx*=-1;
+        if(Math.abs(b.position.z)>12)b.userData.vz*=-1;});
+      soldiers.forEach(s=>{s.grp.position.y=-3.5+Math.abs(Math.sin(t*2+s.ph))*.08;
+        s.grp.rotation.z=Math.sin(t*2+s.ph)*.06;});
+      beam.rotation.y=t*.35;
+      cam.position.x=Math.sin(t*.08)*1.8;cam.position.y=5+Math.sin(t*.11)*.4;cam.lookAt(0,0,0);
+      rdr.render(sc,cam);
+    })();
+  })();
+
+  /* ═══════════════════════ GAME CLIENT ═══════════════════════ */
+  // 修正：確實使用 let 宣告與初始化全域變數
+  let ws=null, mySeat=-1, myName='', amHost=false, hostSeat=0;
+  let selVote=null, myCard=null, previewCard=null;
+  let roomCode='', pendingMode=null;
+  const takenCards=new Set();
+
+  /* Card definitions */
+  const CARDS=[
+    {id:1, img:'resources/1.png',  name:'金門守軍', team:'金門陣營', ok:true},
+    {id:2, img:'resources/2.png',  name:'金門守軍', team:'金門陣營', ok:true},
+    {id:3, img:'resources/3.png',  name:'金門守軍', team:'金門陣營', ok:true},
+    {id:4, img:'resources/4.png',  name:'金門守軍', team:'金門陣營', ok:true},
+    {id:5, img:'resources/5.png',  name:'金門守軍', team:'金門陣營', ok:true},
+    {id:6, img:'resources/6.png',  name:'情報官',   team:'金門陣營', ok:true},
+    {id:7, img:'resources/7.png',  name:'巡邏隊長', team:'金門陣營', ok:true},
+    {id:8, img:'resources/8.png',  name:'工兵隊長', team:'金門陣營', ok:true},
+    {id:9, img:'resources/9.png',  name:'滲透者A',  team:'共匪陣營', ok:true},
+    {id:10,img:'resources/10.png', name:'滲透者B',  team:'共匪陣營', ok:true},
+    {id:11,img:'resources/11.png', name:'地下電台', team:'共匪陣營', ok:true},
+    {id:12,img:'resources/12.png', name:'遊戲總覽', team:'參考資料', ok:false},
+  ];
+
+  const NIGHT_STEPS=[
+    {name:'① 巡邏隊長',hint:'封鎖一名玩家（當晚所有能力癱瘓），每場限2次'},
+    {name:'② 工兵隊長',hint:'防禦加強：[1]緊急修復（任一資源+1）或[2]防禦砲擊（本晚免疫砲擊）'},
+    {name:'③ 滲透者',  hint:'共同選擇：糧食-1 / 民心-1 / 防禦-1 / 暗殺（整局限1次）'},
+    {name:'④ 地下電台',hint:'廣播民心-1。第1次必成；第2次起骰1-3才成功，失敗重置'},
+    {name:'⑤ 情報官',  hint:'查驗1人： 有行動 /  無行動。不可連續驗同一人'},
+    {name:'⑥ 砲擊事件',hint:'投骰：奇回合骰1-3觸發；偶回合必觸發。1-2糧食-1，3-4防禦-1，5-6民心-1'},
+  ];
+
+  const VOTE_ACTS=[
+    {id:1,name:'修築坑道',eff:'防禦+1，糧食-1'},
+    {id:2,name:'發放糧食',eff:'民心+1，糧食-1'},
+    {id:3,name:'情報清查',eff:'放逐共匪→民心+1+任一資源+1；放逐金門→民心-1'},
+    {id:4,name:'實施戒嚴',eff:'電台廣播/暗殺今晚癱瘓，糧食-1，防禦-1'},
+    {id:5,name:'搶修港口',eff:'糧食+1（若觸發砲擊，額外防禦-1）'},
+    {id:6,name:'保持現狀',eff:'無效果'},
+  ];
+
+  /* ── Lobby 步驟切換 ── */
+  function showLobbyStep(step){
+    document.getElementById('lobby-mode').style.display = step==='mode' ? '' : 'none';
+    document.getElementById('lobby-host').style.display = step==='host' ? '' : 'none';
+    document.getElementById('lobby-join').style.display = step==='join' ? '' : 'none';
+    document.getElementById('lobby-code').style.display = step==='code' ? '' : 'none';
+  }
+
+  /* ── 共用連線函式 ── */
+  function connectWs(host, port, onOpen, onErrEl){
+    try{
+      ws=new WebSocket(`ws://${host}:${port}`);
+      ws.onopen=onOpen;
+      ws.onmessage=e=>handleMsg(JSON.parse(e.data));
+      ws.onerror=()=>{ if(onErrEl) document.getElementById(onErrEl).textContent='連線失敗，請確認 IP 與 Port'; };
+      ws.onclose=()=>{document.getElementById('connDot').classList.remove('ok');
+        document.getElementById('connLabel').textContent='已斷線';};
+      return true;
+    }catch(ex){
+      if(onErrEl) document.getElementById(onErrEl).textContent='無效位址：'+ex.message;
+      return false;
+    }
+  }
+
+  /* ── 建立房間 ── */
+  function doHost(){
+    const host = document.getElementById('h-host').value.trim() || 'localhost';
+    const port = document.getElementById('h-port').value.trim() || '8765';
+    const name = document.getElementById('h-name').value.trim();
+
+    if (!name) {
+      document.getElementById('host-err').textContent = '請輸入名字';
+      return;
+    }
+
+    myName = name;
+    pendingMode = 'host';
+
+    document.getElementById('host-err').textContent = '建立房間中…';
+
+    connectWs(host, port, () => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: 'host', name: myName }));
+      }
+      document.getElementById('connDot').classList.add('ok');
+      document.getElementById('connLabel').textContent = `${host}:${port}`;
+    }, 'host-err');
+  }
+
+  /* ── 加入一場遊戲 ── */
+  function doJoinRoom(){
+    const host=document.getElementById('j-host').value.trim()||'localhost';
+    const port=document.getElementById('j-port').value.trim()||'8765';
+    const code=document.getElementById('j-code').value.trim();
+    const name=document.getElementById('j-name').value.trim();
+    if(!name){document.getElementById('join-err').textContent='請輸入名字';return;}
+    if(!/^\d{6}$/.test(code)){document.getElementById('join-err').textContent='請輸入 6 位數房間代碼';return;}
+    myName=name; pendingMode='join';
+    document.getElementById('join-err').textContent='連線中…';
+    connectWs(host, port, ()=>{
+      ws.send(JSON.stringify({type:'joinRoom', code, name:myName}));
+      document.getElementById('connDot').classList.add('ok');
+      document.getElementById('connLabel').textContent=`${host}:${port}`;
+    }, 'join-err');
+  }
+
+  /* ── 主持人看完代碼後繼續進入角色選擇 ── */
+  function enterGameFromLobby(){
+    document.getElementById('join-ov').style.display='none';
+    openCardSelect();
+  }
+
+  /* ── 訊息處理 ── */
+  function handleMsg(d){
+    switch(d.type){
+      case 'welcome':
+        mySeat=d.seat; amHost=d.host; hostSeat=d.hostSeat; roomCode=d.code||roomCode;
+        document.getElementById('mySeat').textContent=`[ P${d.seat} ]`;
+        if(roomCode){
+          const rt=document.getElementById('roomTag');
+          rt.style.display=''; rt.textContent=`房號 ${roomCode}`;
+          rt.title='點擊複製房間代碼';
+          rt.onclick=()=>{ if(navigator.clipboard) navigator.clipboard.writeText(roomCode).catch(()=>{}); };
+        }
+        updateHostUI();
+        if(pendingMode==='host'){
+          document.getElementById('codeDigits').textContent=roomCode||'------';
+          showLobbyStep('code');
+        } else if(pendingMode==='join'){
+          document.getElementById('join-ov').style.display='none';
+          openCardSelect();
+        }
+        pendingMode=null;
+        break;
+      case 'joinError':
+        if(document.getElementById('lobby-join').style.display!=='none'){
+          document.getElementById('join-err').textContent=d.msg;
+        } else if(document.getElementById('lobby-host').style.display!=='none'){
+          document.getElementById('host-err').textContent=d.msg;
+        }
+        if(ws){ ws.close(); ws=null; }
+        pendingMode=null;
+        break;
+      case 'hostTransfer':
+        hostSeat=d.hostSeat; amHost=(mySeat===hostSeat);
+        updateHostUI();
+        addChat(`[系統] 主持人已轉移至座位 ${hostSeat}`,'sys');
+        break;
+      case 'state':
+        hostSeat=d.hostSeat||hostSeat; amHost=(mySeat===hostSeat);
+        applyState(d); updateHostUI();
+        break;
+      case 'playerList':
+        hostSeat=d.hostSeat||hostSeat; amHost=(mySeat===hostSeat);
+        renderOnline(d.players); updateHostUI();
+        break;
+      case 'chat':
+        addChat(`${d.from}：${d.text}`); break;
+      case 'win':
+        showWin(d.roc,d.reason); break;
+      case 'error':
+        addChat(`[錯誤] ${d.msg}`,'sys'); break;
+    }
+  }
+
+  function updateHostUI(){
+    const isHost=amHost;
+
+    const rt=document.getElementById('roleTag');
+    rt.style.display='';
+    if(isHost){
+      rt.className='pill pill-host'; rt.textContent='主持人';
+    } else {
+      rt.className='pill pill-player'; rt.textContent='玩家';
+    }
+    document.querySelectorAll('.host-ctrl').forEach(el=>{
+      el.disabled=!isHost;
+      el.style.opacity=isHost?'':'0.32';
+      el.title=isHost?'':'只有主持人可操作';
+    });
+  }
+
+  /* ── 套用遊戲狀態 ── */
+  function applyState(d){
+    document.getElementById('hRound').textContent=d.round;
+    const ph=document.getElementById('hPhase');
+    if(d.phase==='NIGHT'){ph.textContent='夜間行動';ph.className='pill pill-phase';}
+    else{ph.textContent=' 白天討論';ph.className='pill pill-phase day';}
+
+    // Resources
+    const cfg=[
+      {k:'food', v:d.res.food, vi:'rFood', bi:'bFood'},
+      {k:'moral',v:d.res.moral,vi:'rMoral',bi:'bMoral'},
+      {k:'def',  v:d.res.defense,vi:'rDef',bi:'bDef'},
+    ];
+    cfg.forEach(({v,vi,bi})=>{
+      const cls=v<=1?'crit':v<=3?'warn':'ok';
+      const ve=document.getElementById(vi),be=document.getElementById(bi);
+      ve.textContent=v; ve.className='res-val '+cls;
+      be.style.width=Math.max(0,(v/6)*100)+'%'; be.className='bf '+cls;
+    });
+    document.getElementById('resTotal').textContent=
+      '資源總和：'+(d.res.food+d.res.moral+d.res.defense);
+    document.getElementById('latestLog').textContent=d.log&&d.log[0]?d.log[0].msg:'';
+
+    renderSteps(d.nightStep);
+    renderVoteGrid();
+    renderPlayers(d.players, d.slots||[]);
+    renderLog(d.log||[]);
+    if(d.winOver) showWin(d.winRoc, d.winReason);
+  }
+
+  /* ── 夜間步驟 ── */
+  function renderSteps(cur){
+    document.getElementById('nightSteps').innerHTML=NIGHT_STEPS.map((s,i)=>{
+      const ord=i+1, done=cur===-1||ord<cur, active=ord===cur;
+      return`<div class="step${done?' done':active?' cur':''}">
+        <div class="sc">${done?'':ord}</div>
+        <div><div class="sn">${s.name}</div>${active?`<div class="sh">${s.hint}</div>`:''}</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ── Vote grid ── */
+  function renderVoteGrid(){
+    document.getElementById('voteGrid').innerHTML=VOTE_ACTS.map(a=>`
+      <button class="vopt host-ctrl${selVote===a.id?' sel':''}" onclick="selVote=${a.id};renderVoteGrid()">
+        <div class="vname">${a.name}</div><div class="veff">${a.eff}</div>
+      </button>`).join('');
+    document.querySelectorAll('#voteGrid .host-ctrl').forEach(el=>{
+      el.disabled=!amHost;el.style.opacity=amHost?'':'0.32';
+    });
+  }
+
+  /* ── Players ── */
+  function renderPlayers(players, slots){
+    if(!players)return;
+    const seatName={};
+    (slots||[]).forEach(s=>seatName[s.seat]=s.connected?s.name:null);
+
+    document.getElementById('playersGrid').innerHTML=players.map(p=>{
+      const seated=seatName[p.id];
+      return`<div class="pc ${p.team}${p.elim?' elim':''}${p.suspect?' suspect':''}">
+        <div class="pr">
+          <div class="pav ${p.team}">${p.id}</div>
+          <div style="flex:1">
+            <div class="pn">${p.name}</div>
+            <div class="prl">${p.role}</div>
+          </div>
+        </div>
+        <div class="ptags">
+          ${!p.elim
+            ?`<span class="tag tag-e" onclick="sendCmd('e',{pid:${p.id}})">出局</span>
+              <span class="tag tag-s" onclick="sendCmd('t',{pid:${p.id}})">${p.suspect?'取消嫌疑':'標記嫌疑'}</span>`
+            :`<span class="tag tag-v" onclick="sendCmd('e',{pid:${p.id}})">復活</span>`}
+          <span class="tag tag-seat">P${p.id}</span>
+          ${seated?`<span class="tag tag-seat">${seated}</span>`:''}
+          ${p.id===hostSeat?'<span class="tag tag-host">主持人</span>':''}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ── Online list ── */
+  function renderOnline(players){
+    document.getElementById('onlineList').innerHTML=players.map(p=>`
+      <div class="onl">
+        <div class="onl-dot ${p.connected?'y':'n'}"></div>
+        <span style="${p.connected?'':'color:var(--dim)'}">${p.name}</span>
+        ${p.host?'<span style="color:#e74c3c;font-size:9px;margin-left:2px;">主持人</span>':''}
+        <span style="color:var(--dim);margin-left:auto;font-size:10px;">P${p.seat}</span>
+      </div>`).join('');
+  }
+
+  /* ── Log ── */
+  function renderLog(logs){
+    document.getElementById('logList').innerHTML=logs.map(l=>`
+      <div class="log-e ${l.type}"><span class="log-t">R${l.round}</span>${l.msg}</div>`).join('');
+  }
+
+  /* ── Chat ── */
+  function addChat(msg,cls=''){
+    const box=document.getElementById('chat-box');
+    const d=document.createElement('div');
+    d.className='cmsg'+(cls?' '+cls:'');d.textContent=msg;
+    box.appendChild(d);box.scrollTop=box.scrollHeight;
+    if(box.children.length>100)box.removeChild(box.firstChild);
+  }
+  function sendChat(){
+    const inp=document.getElementById('chat-in'),t=inp.value.trim();
+    if(!t||!ws)return;
+    ws.send(JSON.stringify({type:'chat',text:t}));inp.value='';
+  }
+
+  /* ── Win ── */
+  function showWin(roc,reason){
+    document.getElementById('winG').textContent=roc?'':'';
+    document.getElementById('winT').textContent=roc?'金門陣營勝利！':'共匪陣營勝利！';
+    document.getElementById('winS').textContent=reason;
+    document.getElementById('win-ov').classList.add('show');
+    if(!roc&&window._cannonFire)_cannonFire();
+  }
+
+  /* ── Commands ── */
+  function sendCmd(cmd,extra){
+    if(!ws||ws.readyState!==1)return;
+    ws.send(JSON.stringify({type:'cmd',cmd,...(extra||{})}));
+  }
+  function adjRes(res,delta){
+    if(!ws||ws.readyState!==1)return;
+    ws.send(JSON.stringify({type:'cmd',cmd:'r',res,delta}));
+  }
+  function confirmVote(){
+    if(selVote==null)return;
+    let exileCcp=false,tied=false,portHit=false;
+    if(selVote===3){exileCcp=confirm('被放逐者是共匪陣營嗎？');if(!exileCcp)tied=confirm('是否平票？');}
+    if(selVote===5)portHit=confirm('本晚是否觸發砲擊？');
+    sendCmd('v',{id:selVote,exileCcp,tied,portHit});
+    selVote=null;renderVoteGrid();
+  }
+  function clearVote(){selVote=null;renderVoteGrid();}
+
+  /* ── Tabs ── */
+  function switchTab(t,btn){
+    document.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+    document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+    document.getElementById('tp-'+t).classList.add('on');
+    btn.classList.add('on');
+  }
+
+  /* ── Card select ── */
+  function openCardSelect(){
+    document.getElementById('card-ov').classList.add('show');
+    renderCardGrid();
+  }
+  function reopenCards(){
+    previewCard=myCard;
+    document.getElementById('card-ov').classList.add('show');
+    renderCardGrid();
+  }
+  function renderCardGrid(){
+    document.getElementById('cardGrid').innerHTML=CARDS.map(c=>{
+      const taken=takenCards.has(c.id)&&myCard!==c.id;
+      const sel=previewCard===c.id;
+      const na=!c.ok||taken;
+      return`<div class="ci${sel?' sel':na?' na':''}" onclick="onCardClick(${c.id})">
+        <img src="${c.img}" alt="${c.name}" loading="lazy">
+        <div class="ci-label">${c.name}${taken?' (已選)':''}</div>
+      </div>`;
+    }).join('');
+    const cc=document.getElementById('card-confirm');
+    if(previewCard==null){cc.textContent='尚未選擇';return;}
+    const c=CARDS.find(x=>x.id===previewCard);
+    cc.textContent=`已選擇：${c.name}（${c.team}）`;
+  }
+  function onCardClick(id){
+    const c=CARDS.find(x=>x.id===id);
+    if(!c||!c.ok)return;
+    if(takenCards.has(id)&&myCard!==id)return;
+    previewCard=id; renderCardGrid();
+  }
+  function confirmCard(){
+    if(previewCard==null){document.getElementById('card-confirm').textContent='請先點選一張卡片';return;}
+    myCard=previewCard; takenCards.add(myCard);
+    applyMyCard(); document.getElementById('card-ov').classList.remove('show');
+  }
+  function skipCard(){myCard=null;applyMyCard();document.getElementById('card-ov').classList.remove('show');}
+  function applyMyCard(){
+    const box=document.getElementById('myCardBox'),empty=document.getElementById('myCardEmpty');
+    if(myCard==null){box.style.display='none';empty.style.display='';return;}
+    const c=CARDS.find(x=>x.id===myCard);
+    document.getElementById('myCardImg').src=c.img;
+    document.getElementById('myCardName').textContent=`${c.name}（卡 #${c.id}）`;
+    document.getElementById('myCardTeam').textContent=c.team;
+    box.style.display='';empty.style.display='none';
+  }
+
+  function toggleOverview(){
+    const b=document.getElementById('overviewBox');
+    b.style.display=b.style.display==='none'?'':'none';
+  }
+  document.getElementById('overviewBox').style.display='none';
+
+  renderVoteGrid();
+  renderSteps(1);
+  updateHostUI();
+</script>
+</body>
+</html>
