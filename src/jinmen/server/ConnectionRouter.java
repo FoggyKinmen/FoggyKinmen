@@ -4,6 +4,10 @@ import java.io.*;
 import java.net.*;
 import java.nio.charset.StandardCharsets;
 
+/**
+ * 每個新連線先讀第一批位元組，判斷是 WebSocket 升級請求還是普通 HTTP，
+ * 然後分別路由到 ClientHandler 或 GameServer.serveHttp。
+ */
 public class ConnectionRouter implements Runnable {
 
     private final Socket     socket;
@@ -20,12 +24,14 @@ public class ConnectionRouter implements Runnable {
             InputStream  in  = socket.getInputStream();
             OutputStream out = socket.getOutputStream();
 
+            // 讀首批位元組判斷協定
             byte[] buf = new byte[8192];
             int n = in.read(buf);
             if (n <= 0) { socket.close(); return; }
             String peek = new String(buf, 0, n, StandardCharsets.UTF_8);
 
             if (peek.contains("Upgrade: websocket") || peek.contains("Upgrade: WebSocket")) {
+                // WebSocket 升級
                 String key = extractHeader(peek, "Sec-WebSocket-Key");
                 if (key == null) { socket.close(); return; }
 
@@ -41,6 +47,8 @@ public class ConnectionRouter implements Runnable {
                 ClientHandler handler = new ClientHandler(socket, in, writer, server);
                 handler.run();
             } else {
+                // 普通 HTTP — 把已讀的位元組交回再讓 GameServer 處理
+                // 重建含已讀資料的 InputStream
                 InputStream combined = new SequenceInputStream(
                         new ByteArrayInputStream(buf, 0, n), in);
                 server.serveHttpRaw(socket, combined, out);

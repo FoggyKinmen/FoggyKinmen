@@ -41,6 +41,7 @@ public class GameServer {
     public GameRoom findRoom(String code) { return rooms.find(code); }
     public void notifyRoomMaybeEmpty(GameRoom room) { rooms.reapIfEmpty(room); }
 
+    // 供 ConnectionRouter 在判斷為 HTTP 後呼叫（已讀資料以 combined stream 傳入）
     void serveHttpRaw(Socket socket, InputStream in, OutputStream out) {
         try (socket) {
             String requestLine = readRequestLine(in);

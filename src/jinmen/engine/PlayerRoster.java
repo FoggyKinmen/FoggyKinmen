@@ -8,11 +8,13 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 public class PlayerRoster {
 
     private final List<Player> players = new ArrayList<>();
+    private final Random rng = new Random();
 
     public PlayerRoster() {
         buildDefaultRoster();
@@ -20,19 +22,19 @@ public class PlayerRoster {
 
     private void buildDefaultRoster() {
         players.clear();
-        int id = 1;
-        //6 守軍/居民
-        for (int i = 0; i < Role.SOLDIER.getDefaultCount(); i++) {
-            players.add(new Player(id++, "玩家 " + (id-1), Role.SOLDIER));
+        List<Role> roles = new ArrayList<>();
+        for (int i = 0; i < Role.SOLDIER.getDefaultCount(); i++) roles.add(Role.SOLDIER);
+        roles.add(Role.INTELLIGENCE);
+        roles.add(Role.PATROL);
+        roles.add(Role.ENGINEER);
+        for (int i = 0; i < Role.INFILTRATOR.getDefaultCount(); i++) roles.add(Role.INFILTRATOR);
+        roles.add(Role.RADIO);
+
+        Collections.shuffle(roles, rng);
+
+        for (int id = 1; id <= roles.size(); id++) {
+            players.add(new Player(id, "玩家 " + id, roles.get(id - 1)));
         }
-        players.add(new Player(id++, "玩家 " + (id-1), Role.INTELLIGENCE));
-        players.add(new Player(id++, "玩家 " + (id-1), Role.PATROL));
-        players.add(new Player(id++, "玩家 " + (id-1), Role.ENGINEER));
-        //2 滲透者
-        for (int i = 0; i < Role.INFILTRATOR.getDefaultCount(); i++) {
-            players.add(new Player(id++, "玩家 " + (id-1), Role.INFILTRATOR));
-        }
-        players.add(new Player(id++, "玩家 " + (id-1), Role.RADIO));
     }
 
     public void reset() { buildDefaultRoster(); }

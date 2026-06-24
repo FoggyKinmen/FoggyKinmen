@@ -33,7 +33,7 @@ public class ResourcePool {
         int before = values.get(rt);
         int after  = Math.max(MIN, Math.min(MAX, before + delta));
         values.put(rt, after);
-        return after - before;
+        return after - before;          // 實際變動
     }
 
     public boolean anyDepleted() {

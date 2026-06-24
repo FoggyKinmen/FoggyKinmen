@@ -16,10 +16,8 @@ public class GameRoom {
     public static final int MAX_PLAYERS = 12;
 
     private static final Set<String> HOST_ONLY_CMDS = Set.of(
-            "n", "c", "s", "es", "day", "next", "reset", "r", "v", "win"
+            "n", "c", "s", "es", "day", "next", "reset", "r", "v", "win", "e", "t", "transferHost"
     );
-
-    private static final Set<String> ALL_CMDS = Set.of("e", "t");
 
     private final String           code;
     private final GameEngine       engine  = new GameEngine();
@@ -123,11 +121,15 @@ public class GameRoom {
     private void handleGameCommand(int seat, String cmd, String json) {
         if (HOST_ONLY_CMDS.contains(cmd) && seat != hostSeat) {
             slot(seat).send("{\"type\":\"error\",\"msg\":\"只有主持人可以執行此操作\"}");
-            console.log("  ⚠ [房間 " + code + "] 拒絕：座位 " + seat + " 嘗試執行主持人指令 " + cmd);
+            console.log("  [拒絕] [房間 " + code + "] 座位 " + seat + " 嘗試執行主持人指令 " + cmd);
             return;
         }
-        if (!HOST_ONLY_CMDS.contains(cmd) && !ALL_CMDS.contains(cmd)) {
+        if (!HOST_ONLY_CMDS.contains(cmd)) {
             slot(seat).send("{\"type\":\"error\",\"msg\":\"未知指令：" + cmd + "\"}");
+            return;
+        }
+        if (cmd.equals("transferHost")) {
+            handleTransferHost(json);
             return;
         }
 
@@ -148,6 +150,28 @@ public class GameRoom {
         }
 
         if (result != null) console.log("執行：" + result);
+    }
+
+    private void handleTransferHost(String json) {
+        int targetSeat;
+        try {
+            targetSeat = Integer.parseInt(Msg.field(json, "seat"));
+        } catch (Exception ex) {
+            slot(hostSeat).send("{\"type\":\"error\",\"msg\":\"轉移主持人失敗：座位編號錯誤\"}");
+            return;
+        }
+        if (targetSeat < 1 || targetSeat > MAX_PLAYERS || !slot(targetSeat).isConnected()) {
+            slot(hostSeat).send("{\"type\":\"error\",\"msg\":\"轉移主持人失敗：該座位未連線\"}");
+            return;
+        }
+        if (targetSeat == hostSeat) return;
+
+        slot(hostSeat).setHost(false);
+        hostSeat = targetSeat;
+        slot(hostSeat).setHost(true);
+        console.log("[房間 " + code + "] 主持人手動轉移至座位 " + hostSeat);
+        broadcastAll("{\"type\":\"hostTransfer\",\"hostSeat\":" + hostSeat + "}");
+        broadcastPlayerList();
     }
 
     private String dispatchCommand(String cmd, String json) {

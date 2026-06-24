@@ -129,7 +129,7 @@
     .vopt.sel{border-color:var(--gold);background:rgba(201,168,76,.12);}
     .vopt:disabled{opacity:.3;cursor:not-allowed;}
     .vname{font-size:11px;font-weight:500;}
-    .veff覆蓋{font-size:9px;color:var(--dim);margin-top:2px;line-height:1.4;}
+    .veff{font-size:9px;color:var(--dim);margin-top:2px;line-height:1.4;}
     .vopt.sel .vname{color:var(--gold);}
 
     .btn{padding:5px 13px;border-radius:6px;cursor:pointer;font-size:11px;
@@ -205,12 +205,11 @@
     .tab.on{color:var(--gold);border-bottom-color:var(--gold);}
     .tp{display:none;}.tp.on{display:block;}
 
-    #join-ov,#card-ov,#win-ov{
+    #join-ov,#win-ov{
       position:fixed;inset:0;z-index:200;
       background:rgba(0,0,0,.88);backdrop-filter:blur(10px);
       display:flex;align-items:center;justify-content:center;flex-direction:column;
     }
-    #card-ov{display:none;}#card-ov.show{display:flex;}
     #win-ov{display:none;}#win-ov.show{display:flex;}
 
     .box{background:var(--panel);border:1px solid var(--border);border-radius:12px;
@@ -240,19 +239,6 @@
     .code-hint{font-size:11px;color:var(--dim);margin-top:8px;}
 
     #j-code{text-align:center;font-size:20px;letter-spacing:6px;font-family:'Courier New',monospace;}
-
-    .card-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;
-      max-width:720px;margin:14px 0;}
-    .ci{border:2px solid var(--border);border-radius:7px;cursor:pointer;overflow:hidden;
-      transition:all .2s;background:rgba(255,255,255,.02);}
-    .ci:hover{border-color:rgba(201,168,76,.5);transform:translateY(-3px);}
-    .ci.sel{border-color:var(--gold);box-shadow:0 0 16px rgba(201,168,76,.35);}
-    .ci.na{opacity:.35;cursor:not-allowed;}.ci.na:hover{transform:none;border-color:var(--border);}
-    .ci img{width:100%;display:block;}
-    .ci-label{font-size:9px;text-align:center;padding:3px 2px;color:var(--dim);
-      background:rgba(0,0,0,.4);}
-    .ci.sel .ci-label{color:var(--gold);}
-    #card-confirm{font-size:12px;color:var(--dim);min-height:18px;margin-bottom:10px;}
 
     .win-g{font-size:60px;margin-bottom:14px;animation:pop .6s cubic-bezier(.4,0,.2,1);}
     @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
@@ -328,17 +314,6 @@
   </div>
 </div>
 
-<div id="card-ov">
-  <h2 style="color:var(--gold);letter-spacing:3px;margin-bottom:4px;">選擇你的角色卡</h2>
-  <p style="color:var(--dim);font-size:11px;">點擊卡片預覽，再點「確認」加入</p>
-  <div class="card-grid" id="cardGrid"></div>
-  <div id="card-confirm"></div>
-  <div class="brow">
-    <button class="btn bg" onclick="confirmCard()">確認選擇</button>
-    <button class="btn bd" onclick="skipCard()">略過</button>
-  </div>
-</div>
-
 <div id="win-ov">
   <div class="win-g" id="winG"></div>
   <div class="win-t" id="winT"></div>
@@ -372,10 +347,9 @@
     <div class="my-card" id="myCardBox" style="display:none;">
       <img id="myCardImg" src="" alt="">
       <div><div class="mc-name" id="myCardName"></div><div class="mc-team" id="myCardTeam"></div></div>
-      <button class="btn bd" style="margin-left:auto;font-size:10px;" onclick="reopenCards()">換牌</button>
     </div>
     <div id="myCardEmpty" style="font-size:11px;color:var(--dim);padding:4px 0 8px;">
-      尚未選擇角色卡
+      等待伺服器分配角色…
     </div>
 
     <div class="lbl">資源狀況</div>
@@ -575,24 +549,22 @@
   })();
 
   let ws=null, mySeat=-1, myName='', amHost=false, hostSeat=0;
-  let selVote=null, myCard=null, previewCard=null;
+  let lastPlayers=null;
+  let selVote=null;
   let roomCode='', pendingMode=null;
-  const takenCards=new Set();
 
-  const CARDS=[
-    {id:1, img:'resources/1.png',  name:'金門守軍', team:'金門陣營', ok:true},
-    {id:2, img:'resources/2.png',  name:'金門守軍', team:'金門陣營', ok:true},
-    {id:3, img:'resources/3.png',  name:'金門守軍', team:'金門陣營', ok:true},
-    {id:4, img:'resources/4.png',  name:'金門守軍', team:'金門陣營', ok:true},
-    {id:5, img:'resources/5.png',  name:'金門守軍', team:'金門陣營', ok:true},
-    {id:6, img:'resources/6.png',  name:'情報官',   team:'金門陣營', ok:true},
-    {id:7, img:'resources/7.png',  name:'巡邏隊長', team:'金門陣營', ok:true},
-    {id:8, img:'resources/8.png',  name:'工兵隊長', team:'金門陣營', ok:true},
-    {id:9, img:'resources/9.png',  name:'滲透者A',  team:'共匪陣營', ok:true},
-    {id:10,img:'resources/10.png', name:'滲透者B',  team:'共匪陣營', ok:true},
-    {id:11,img:'resources/11.png', name:'地下電台', team:'共匪陣營', ok:true},
-    {id:12,img:'resources/12.png', name:'遊戲總覽', team:'參考資料', ok:false},
-  ];
+  const ROLE_IMAGES={
+    '守軍/居民': ['resources/1.png','resources/2.png','resources/3.png','resources/4.png','resources/5.png'],
+    '情報官':    ['resources/6.png'],
+    '巡邏隊長':  ['resources/7.png'],
+    '工兵隊長':  ['resources/8.png'],
+    '滲透者':    ['resources/9.png','resources/10.png'],
+    '地下電台':  ['resources/11.png'],
+  };
+  function roleImageFor(seat, roleName){
+    const list=ROLE_IMAGES[roleName]||['resources/12.png'];
+    return list[(seat-1)%list.length];
+  }
 
   const NIGHT_STEPS=[
     {name:'① 巡邏隊長',hint:'封鎖一名玩家（當晚所有能力癱瘓），每場限2次'},
@@ -667,7 +639,6 @@
 
   function enterGameFromLobby(){
     document.getElementById('join-ov').style.display='none';
-    openCardSelect();
   }
 
   function handleMsg(d){
@@ -687,7 +658,6 @@
           showLobbyStep('code');
         } else if(pendingMode==='join'){
           document.getElementById('join-ov').style.display='none';
-          openCardSelect();
         }
         pendingMode=null;
         break;
@@ -703,6 +673,7 @@
       case 'hostTransfer':
         hostSeat=d.hostSeat; amHost=(mySeat===hostSeat);
         updateHostUI();
+        renderPlayers(lastPlayers);
         addChat(`[系統] 主持人已轉移至座位 ${hostSeat}`,'sys');
         break;
       case 'state':
@@ -762,8 +733,10 @@
 
     renderSteps(d.nightStep);
     renderVoteGrid();
+    lastPlayers=d.players;
     renderPlayers(d.players, d.slots||[]);
     renderLog(d.log||[]);
+    applyMyCard(d.players);
     if(d.winOver) showWin(d.winRoc, d.winReason);
   }
 
@@ -789,26 +762,25 @@
 
   function renderPlayers(players, slots){
     if(!players)return;
-    const seatName={};
-    (slots||[]).forEach(s=>seatName[s.seat]=s.connected?s.name:null);
 
     document.getElementById('playersGrid').innerHTML=players.map(p=>{
-      const seated=seatName[p.id];
+      const actions = amHost
+        ? (!p.elim
+            ?`<span class="tag tag-e" onclick="sendCmd('e',{pid:${p.id}})">出局</span>
+              <span class="tag tag-s" onclick="sendCmd('t',{pid:${p.id}})">${p.suspect?'取消嫌疑':'標記嫌疑'}</span>`
+            :`<span class="tag tag-v" onclick="sendCmd('e',{pid:${p.id}})">復活</span>`)
+        : (p.elim?'<span class="tag tag-seat">已出局</span>'
+            : p.suspect?'<span class="tag tag-seat">嫌疑中</span>':'');
       return`<div class="pc ${p.team}${p.elim?' elim':''}${p.suspect?' suspect':''}">
         <div class="pr">
           <div class="pav ${p.team}">${p.id}</div>
           <div style="flex:1">
-            <div class="pn">${p.name}</div>
             <div class="prl">${p.role}</div>
           </div>
         </div>
         <div class="ptags">
-          ${!p.elim
-            ?`<span class="tag tag-e" onclick="sendCmd('e',{pid:${p.id}})">出局</span>
-              <span class="tag tag-s" onclick="sendCmd('t',{pid:${p.id}})">${p.suspect?'取消嫌疑':'標記嫌疑'}</span>`
-            :`<span class="tag tag-v" onclick="sendCmd('e',{pid:${p.id}})">復活</span>`}
+          ${actions}
           <span class="tag tag-seat">P${p.id}</span>
-          ${seated?`<span class="tag tag-seat">${seated}</span>`:''}
           ${p.id===hostSeat?'<span class="tag tag-host">主持人</span>':''}
         </div>
       </div>`;
@@ -822,7 +794,15 @@
         <span style="${p.connected?'':'color:var(--dim)'}">${p.name}</span>
         ${p.host?'<span style="color:#e74c3c;font-size:9px;margin-left:2px;">主持人</span>':''}
         <span style="color:var(--dim);margin-left:auto;font-size:10px;">P${p.seat}</span>
+        ${amHost&&p.connected&&!p.host
+          ?`<span class="tag tag-seat" style="cursor:pointer;margin-left:4px;" onclick="transferHost(${p.seat})">設為主持人</span>`
+          :''}
       </div>`).join('');
+  }
+
+  function transferHost(seat){
+    if(!amHost)return;
+    sendCmd('transferHost',{seat});
   }
 
   function renderLog(logs){
@@ -877,49 +857,14 @@
     btn.classList.add('on');
   }
 
-  function openCardSelect(){
-    document.getElementById('card-ov').classList.add('show');
-    renderCardGrid();
-  }
-  function reopenCards(){
-    previewCard=myCard;
-    document.getElementById('card-ov').classList.add('show');
-    renderCardGrid();
-  }
-  function renderCardGrid(){
-    document.getElementById('cardGrid').innerHTML=CARDS.map(c=>{
-      const taken=takenCards.has(c.id)&&myCard!==c.id;
-      const sel=previewCard===c.id;
-      const na=!c.ok||taken;
-      return`<div class="ci${sel?' sel':na?' na':''}" onclick="onCardClick(${c.id})">
-        <img src="${c.img}" alt="${c.name}" loading="lazy">
-        <div class="ci-label">${c.name}${taken?' (已選)':''}</div>
-      </div>`;
-    }).join('');
-    const cc=document.getElementById('card-confirm');
-    if(previewCard==null){cc.textContent='尚未選擇';return;}
-    const c=CARDS.find(x=>x.id===previewCard);
-    cc.textContent=`已選擇：${c.name}（${c.team}）`;
-  }
-  function onCardClick(id){
-    const c=CARDS.find(x=>x.id===id);
-    if(!c||!c.ok)return;
-    if(takenCards.has(id)&&myCard!==id)return;
-    previewCard=id; renderCardGrid();
-  }
-  function confirmCard(){
-    if(previewCard==null){document.getElementById('card-confirm').textContent='請先點選一張卡片';return;}
-    myCard=previewCard; takenCards.add(myCard);
-    applyMyCard(); document.getElementById('card-ov').classList.remove('show');
-  }
-  function skipCard(){myCard=null;applyMyCard();document.getElementById('card-ov').classList.remove('show');}
-  function applyMyCard(){
+  function applyMyCard(players){
+    if(!players)return;
+    const me=players.find(p=>p.id===mySeat);
     const box=document.getElementById('myCardBox'),empty=document.getElementById('myCardEmpty');
-    if(myCard==null){box.style.display='none';empty.style.display='';return;}
-    const c=CARDS.find(x=>x.id===myCard);
-    document.getElementById('myCardImg').src=c.img;
-    document.getElementById('myCardName').textContent=`${c.name}（卡 #${c.id}）`;
-    document.getElementById('myCardTeam').textContent=c.team;
+    if(!me){box.style.display='none';empty.style.display='';return;}
+    document.getElementById('myCardImg').src=roleImageFor(me.id, me.role);
+    document.getElementById('myCardName').textContent=`${me.role}（P${me.id}）`;
+    document.getElementById('myCardTeam').textContent=me.team==='ROC'?'金門陣營':'共匪陣營';
     box.style.display='';empty.style.display='none';
   }
 
