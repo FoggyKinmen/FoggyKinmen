@@ -16,7 +16,6 @@
       font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;user-select:none;}
     #bg{position:fixed;inset:0;z-index:0;pointer-events:none;}
 
-    /* ── LAYOUT ── */
     #layout{
       position:fixed;inset:0;z-index:10;
       display:grid;
@@ -24,7 +23,6 @@
       grid-template-rows:52px 1fr 34px;
     }
 
-    /* ── HEADER ── */
     #hdr{
       grid-column:1/-1;
       display:flex;align-items:center;justify-content:space-between;
@@ -50,7 +48,6 @@
     .conn-dot.ok{background:#2ecc71;animation:pulse 2s infinite;}
     @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
 
-    /* ── LEFT ── */
     #left{
       grid-column:1;grid-row:2;
       background:var(--panel);border-right:1px solid var(--border);
@@ -58,7 +55,6 @@
       display:flex;flex-direction:column;gap:10px;
     }
 
-    /* ── CENTER ── */
     #center{grid-column:2;grid-row:2;overflow:hidden;position:relative;}
     .center-notice{
       position:absolute;bottom:10px;left:50%;transform:translateX(-50%);
@@ -73,7 +69,6 @@
     #overviewBox img{width:170px;border-radius:8px;border:2px solid var(--gold);
       box-shadow:0 4px 28px rgba(0,0,0,.7);}
 
-    /* ── RIGHT ── */
     #right{
       grid-column:3;grid-row:2;
       background:var(--panel);border-left:1px solid var(--border);
@@ -81,7 +76,6 @@
       display:flex;flex-direction:column;gap:8px;
     }
 
-    /* ── STATUS BAR ── */
     #sbar{
       grid-column:1/-1;grid-row:3;
       background:rgba(5,12,20,.97);border-top:1px solid var(--border);
@@ -90,11 +84,9 @@
     #sbar .latest{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
     #sbar .total{color:var(--gold);}
 
-    /* ── SECTION LABEL ── */
     .lbl{font-size:10px;color:var(--dim);letter-spacing:2px;text-transform:uppercase;
       padding-bottom:5px;border-bottom:1px solid var(--border);margin-bottom:7px;}
 
-    /* ── RESOURCE BARS ── */
     .res{background:rgba(255,255,255,.03);border:1px solid var(--border);
       border-radius:var(--r);padding:8px 10px;position:relative;overflow:hidden;}
     .res::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;}
@@ -116,7 +108,6 @@
     .rb:hover:not(:disabled){background:rgba(255,255,255,.12);}
     .rb:disabled{opacity:.3;cursor:not-allowed;}
 
-    /* ── NIGHT STEPS ── */
     .step{display:flex;align-items:flex-start;gap:8px;padding:7px 9px;
       border-radius:var(--r);background:rgba(255,255,255,.025);border:1px solid var(--border);
       cursor:pointer;transition:all .18s;margin-bottom:3px;}
@@ -131,7 +122,6 @@
     .sn{font-size:11px;font-weight:500;}
     .sh{font-size:10px;color:var(--dim);margin-top:2px;line-height:1.5;}
 
-    /* ── VOTE ── */
     .vgrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:6px;}
     .vopt{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09);
       border-radius:var(--r);padding:7px 8px;cursor:pointer;transition:all .15s;text-align:left;}
@@ -142,7 +132,6 @@
     .veff覆蓋{font-size:9px;color:var(--dim);margin-top:2px;line-height:1.4;}
     .vopt.sel .vname{color:var(--gold);}
 
-    /* ── BUTTONS ── */
     .btn{padding:5px 13px;border-radius:6px;cursor:pointer;font-size:11px;
       font-family:inherit;transition:all .18s;border:1px solid;}
     .bg{background:rgba(201,168,76,.12);border-color:var(--gold);color:var(--gold);}
@@ -154,7 +143,6 @@
     .btn:disabled{opacity:.3;cursor:not-allowed;}
     .brow{display:flex;gap:5px;flex-wrap:wrap;}
 
-    /* ── MY CARD ── */
     .my-card{display:flex;align-items:center;gap:8px;
       background:rgba(255,255,255,.03);border:1px solid var(--border);
       border-radius:var(--r);padding:8px;}
@@ -188,13 +176,11 @@
     .tag-seat{background:rgba(52,152,219,.08);color:#5dade2;border-color:rgba(52,152,219,.25);cursor:default;}
     .tag-host{background:rgba(231,76,60,.08);color:#e74c3c;border-color:rgba(231,76,60,.25);cursor:default;}
 
-    /* ── ONLINE ── */
     .onl{display:flex;align-items:center;gap:6px;padding:4px 0;font-size:11px;
       border-bottom:1px solid rgba(255,255,255,.04);}
     .onl-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
     .onl-dot.y{background:#2ecc71;}.onl-dot.n{background:#444;}
 
-    /* ── LOG ── */
     .log-e{font-size:10px;padding:4px 8px;border-radius:4px;border-left:2px solid;
       background:rgba(255,255,255,.02);margin-bottom:3px;line-height:1.5;}
     .log-e.CANNON,.log-e.ELIMINATE,.log-e.EVENT{border-color:#e74c3c;}
@@ -203,7 +189,6 @@
     .log-e.INFO{border-color:var(--dim);}
     .log-t{font-size:9px;color:var(--dim);margin-right:4px;}
 
-    /* ── CHAT ── */
     #chat-box{max-height:110px;overflow-y:auto;margin-bottom:5px;
       display:flex;flex-direction:column;gap:2px;}
     .cmsg{font-size:11px;line-height:1.5;padding:2px 6px;
@@ -213,7 +198,6 @@
       border-radius:4px;color:var(--text);padding:4px 8px;font-size:11px;font-family:inherit;}
     #chat-in:focus{outline:none;border-color:var(--gold);}
 
-    /* ── TABS ── */
     .tabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:8px;}
     .tab{flex:1;padding:5px 4px;background:none;border:none;color:var(--dim);
       font-size:11px;cursor:pointer;font-family:inherit;
@@ -221,7 +205,6 @@
     .tab.on{color:var(--gold);border-bottom-color:var(--gold);}
     .tp{display:none;}.tp.on{display:block;}
 
-    /* ── OVERLAYS ── */
     #join-ov,#card-ov,#win-ov{
       position:fixed;inset:0;z-index:200;
       background:rgba(0,0,0,.88);backdrop-filter:blur(10px);
@@ -239,7 +222,6 @@
       padding:8px 12px;font-size:13px;margin-bottom:8px;font-family:inherit;}
     .field:focus{outline:none;border-color:var(--gold);}
 
-    /* lobby: mode select */
     .mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0 6px;}
     .mode-card{background:rgba(255,255,255,.03);border:1px solid var(--border);
       border-radius:10px;padding:20px 14px;cursor:pointer;transition:all .2s;text-align:center;}
@@ -251,17 +233,14 @@
       display:inline-block;margin-top:4px;}
     .lobby-back:hover{color:var(--gold);}
 
-    /* room code display (host) */
     .code-display{margin:10px 0 16px;}
     .code-label{font-size:10px;color:var(--dim);letter-spacing:2px;margin-bottom:8px;}
     .code-digits{font-size:38px;font-weight:700;letter-spacing:8px;color:var(--gold);
       text-shadow:0 0 22px rgba(201,168,76,.5);font-family:'Courier New',monospace;}
     .code-hint{font-size:11px;color:var(--dim);margin-top:8px;}
 
-    /* code input (join) */
     #j-code{text-align:center;font-size:20px;letter-spacing:6px;font-family:'Courier New',monospace;}
 
-    /* card grid */
     .card-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;
       max-width:720px;margin:14px 0;}
     .ci{border:2px solid var(--border);border-radius:7px;cursor:pointer;overflow:hidden;
@@ -275,17 +254,14 @@
     .ci.sel .ci-label{color:var(--gold);}
     #card-confirm{font-size:12px;color:var(--dim);min-height:18px;margin-bottom:10px;}
 
-    /* win overlay */
     .win-g{font-size:60px;margin-bottom:14px;animation:pop .6s cubic-bezier(.4,0,.2,1);}
     @keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
     .win-t{font-size:28px;font-weight:700;letter-spacing:4px;margin-bottom:10px;}
     .win-s{font-size:13px;color:var(--dim);margin-bottom:22px;line-height:1.8;}
 
-    /* cannon flash */
     #cflash{position:fixed;inset:0;z-index:500;background:rgba(231,76,60,.17);
       pointer-events:none;opacity:0;transition:opacity .06s;}
 
-    /* scrollbar */
     ::-webkit-scrollbar{width:3px;}
     ::-webkit-scrollbar-thumb{background:rgba(201,168,76,.2);border-radius:3px;}
   </style>
@@ -315,8 +291,6 @@
   <div class="box" id="lobby-host" style="display:none;">
     <h2>主 持 一 場 遊 戲</h2>
     <p>建立新房間，系統將給你一個 6 位數代碼</p>
-    <input id="h-host" class="field" placeholder="伺服器 IP（預設 localhost）" value="localhost">
-    <input id="h-port" class="field" placeholder="Port（預設 8765）" value="8765">
     <input id="h-name" class="field" placeholder="你的名字" maxlength="12"
            onkeydown="if(event.key==='Enter')doHost()">
     <div class="brow" style="justify-content:center;margin-top:8px;">
@@ -329,8 +303,6 @@
   <div class="box" id="lobby-join" style="display:none;">
     <h2>加 入 一 場 遊 戲</h2>
     <p>輸入主持人提供的 6 位數房間代碼</p>
-    <input id="j-host" class="field" placeholder="伺服器 IP（預設 localhost）" value="localhost">
-    <input id="j-port" class="field" placeholder="Port（預設 8765）" value="8765">
     <input id="j-code" class="field" placeholder="房間代碼（6位數）" maxlength="6" inputmode="numeric"
            oninput="this.value=this.value.replace(/\D/g,'').slice(0,6)">
     <input id="j-name" class="field" placeholder="你的名字" maxlength="12"
@@ -504,7 +476,6 @@
 </div>
 
 <script>
-  /* ═══════════════════════ THREE.JS ═══════════════════════ */
   (function(){
     const cv=document.getElementById('bg');
     const rdr=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true});
@@ -520,18 +491,15 @@
     const dl=new THREE.DirectionalLight(0xc9a84c,.7);dl.position.set(5,10,5);sc.add(dl);
     const fl=new THREE.DirectionalLight(0x4488bb,.3);fl.position.set(-8,2,-5);sc.add(fl);
 
-    /* ocean */
     const og=new THREE.PlaneGeometry(80,80,60,60);
     const om=new THREE.MeshStandardMaterial({color:0x0a1f35,roughness:.9,metalness:.1,transparent:true,opacity:.8});
     const ocean=new THREE.Mesh(og,om);ocean.rotation.x=-Math.PI/2;ocean.position.y=-4;sc.add(ocean);
     const op=og.attributes.position,ob=new Float32Array(op.array);
 
-    /* island (已修正 Object.assign 唯讀屬性錯誤) */
     const island = new THREE.Mesh(new THREE.ConeGeometry(4,2,8), new THREE.MeshStandardMaterial({color:0x1a3020,roughness:1}));
     island.position.set(-12,-3,-6);
     sc.add(island);
 
-    /* lighthouse */
     const lh=new THREE.Mesh(new THREE.CylinderGeometry(.15,.28,2.5,8),
       new THREE.MeshStandardMaterial({color:0xddd0a0,roughness:.8}));
     lh.position.set(9,-3,-10);sc.add(lh);
@@ -539,12 +507,10 @@
       new THREE.MeshBasicMaterial({color:0xc9a84c,transparent:true,opacity:.06,side:THREE.DoubleSide}));
     beam.position.set(9,4,-10);sc.add(beam);
 
-    /* supply ship */
     const ship=new THREE.Mesh(new THREE.BoxGeometry(3,.5,1.2),
       new THREE.MeshStandardMaterial({color:0x3a5a3a,roughness:.8}));
     ship.position.set(-8,-3.5,6);sc.add(ship);
 
-    /* cannonballs */
     const bg2=new THREE.SphereGeometry(.2,8,8);
     const bm2=new THREE.MeshStandardMaterial({color:0x555,roughness:.7,metalness:.5});
     const balls=Array.from({length:8},()=>{
@@ -558,16 +524,14 @@
     const soldiers=Array.from({length:3},(_,i)=>{
       const g=new THREE.Group();
 
-      // 建立身體 Mesh
       const body = new THREE.Mesh(
         new THREE.CylinderGeometry(.12,.14,.45,6),
         new THREE.MeshStandardMaterial({color:0x3a6a3a})
       );
-      // 安全地設定 position（或者因為是 0,0,0 其實不設也可以）
+
       body.position.set(0,0,0);
       g.add(body);
 
-      // 建立頭部 Mesh
       const h=new THREE.Mesh(new THREE.SphereGeometry(.12,6,6),
         new THREE.MeshStandardMaterial({color:0xc8a878}));
       h.position.y=.35;
@@ -610,14 +574,11 @@
     })();
   })();
 
-  /* ═══════════════════════ GAME CLIENT ═══════════════════════ */
-  // 修正：確實使用 let 宣告與初始化全域變數
   let ws=null, mySeat=-1, myName='', amHost=false, hostSeat=0;
   let selVote=null, myCard=null, previewCard=null;
   let roomCode='', pendingMode=null;
   const takenCards=new Set();
 
-  /* Card definitions */
   const CARDS=[
     {id:1, img:'resources/1.png',  name:'金門守軍', team:'金門陣營', ok:true},
     {id:2, img:'resources/2.png',  name:'金門守軍', team:'金門陣營', ok:true},
@@ -651,7 +612,6 @@
     {id:6,name:'保持現狀',eff:'無效果'},
   ];
 
-  /* ── Lobby 步驟切換 ── */
   function showLobbyStep(step){
     document.getElementById('lobby-mode').style.display = step==='mode' ? '' : 'none';
     document.getElementById('lobby-host').style.display = step==='host' ? '' : 'none';
@@ -659,71 +619,57 @@
     document.getElementById('lobby-code').style.display = step==='code' ? '' : 'none';
   }
 
-  /* ── 共用連線函式 ── */
-  function connectWs(host, port, onOpen, onErrEl){
-    try{
-      ws=new WebSocket(`ws://${host}:${port}`);
-      ws.onopen=onOpen;
-      ws.onmessage=e=>handleMsg(JSON.parse(e.data));
-      ws.onerror=()=>{ if(onErrEl) document.getElementById(onErrEl).textContent='連線失敗，請確認 IP 與 Port'; };
-      ws.onclose=()=>{document.getElementById('connDot').classList.remove('ok');
-        document.getElementById('connLabel').textContent='已斷線';};
-      return true;
-    }catch(ex){
-      if(onErrEl) document.getElementById(onErrEl).textContent='無效位址：'+ex.message;
-      return false;
+  function ensureWs(onOpen, onErrEl) {
+    if (ws && ws.readyState === WebSocket.OPEN) { onOpen(); return; }
+    const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+    try {
+      ws = new WebSocket(`${proto}://${location.host}`);
+      ws.onopen = () => {
+        document.getElementById('connDot').classList.add('ok');
+        document.getElementById('connLabel').textContent = location.host;
+        onOpen();
+      };
+      ws.onmessage = e => handleMsg(JSON.parse(e.data));
+      ws.onerror = () => {
+        if (onErrEl) document.getElementById(onErrEl).textContent = '連線失敗';
+      };
+      ws.onclose = () => {
+        document.getElementById('connDot').classList.remove('ok');
+        document.getElementById('connLabel').textContent = '已斷線';
+      };
+    } catch (ex) {
+      if (onErrEl) document.getElementById(onErrEl).textContent = '無效位址：' + ex.message;
     }
   }
 
-  /* ── 建立房間 ── */
   function doHost(){
-    const host = document.getElementById('h-host').value.trim() || 'localhost';
-    const port = document.getElementById('h-port').value.trim() || '8765';
     const name = document.getElementById('h-name').value.trim();
-
-    if (!name) {
-      document.getElementById('host-err').textContent = '請輸入名字';
-      return;
-    }
-
+    if (!name) { document.getElementById('host-err').textContent = '請輸入名字'; return; }
     myName = name;
     pendingMode = 'host';
-
     document.getElementById('host-err').textContent = '建立房間中…';
-
-    connectWs(host, port, () => {
-      if (ws && ws.readyState === WebSocket.OPEN) {
-        ws.send(JSON.stringify({ type: 'host', name: myName }));
-      }
-      document.getElementById('connDot').classList.add('ok');
-      document.getElementById('connLabel').textContent = `${host}:${port}`;
+    ensureWs(() => {
+      ws.send(JSON.stringify({ type: 'host', name: myName }));
     }, 'host-err');
   }
 
-  /* ── 加入一場遊戲 ── */
   function doJoinRoom(){
-    const host=document.getElementById('j-host').value.trim()||'localhost';
-    const port=document.getElementById('j-port').value.trim()||'8765';
-    const code=document.getElementById('j-code').value.trim();
-    const name=document.getElementById('j-name').value.trim();
-    if(!name){document.getElementById('join-err').textContent='請輸入名字';return;}
-    if(!/^\d{6}$/.test(code)){document.getElementById('join-err').textContent='請輸入 6 位數房間代碼';return;}
-    myName=name; pendingMode='join';
-    document.getElementById('join-err').textContent='連線中…';
-    connectWs(host, port, ()=>{
-      ws.send(JSON.stringify({type:'joinRoom', code, name:myName}));
-      document.getElementById('connDot').classList.add('ok');
-      document.getElementById('connLabel').textContent=`${host}:${port}`;
+    const code = document.getElementById('j-code').value.trim();
+    const name = document.getElementById('j-name').value.trim();
+    if (!name) { document.getElementById('join-err').textContent = '請輸入名字'; return; }
+    if (!/^\d{6}$/.test(code)) { document.getElementById('join-err').textContent = '請輸入 6 位數房間代碼'; return; }
+    myName = name; pendingMode = 'join';
+    document.getElementById('join-err').textContent = '連線中…';
+    ensureWs(() => {
+      ws.send(JSON.stringify({ type: 'joinRoom', code, name: myName }));
     }, 'join-err');
   }
 
-  /* ── 主持人看完代碼後繼續進入角色選擇 ── */
   function enterGameFromLobby(){
     document.getElementById('join-ov').style.display='none';
     openCardSelect();
   }
 
-  /* ── 訊息處理 ── */
   function handleMsg(d){
     switch(d.type){
       case 'welcome':
@@ -793,14 +739,12 @@
     });
   }
 
-  /* ── 套用遊戲狀態 ── */
   function applyState(d){
     document.getElementById('hRound').textContent=d.round;
     const ph=document.getElementById('hPhase');
     if(d.phase==='NIGHT'){ph.textContent='夜間行動';ph.className='pill pill-phase';}
     else{ph.textContent=' 白天討論';ph.className='pill pill-phase day';}
 
-    // Resources
     const cfg=[
       {k:'food', v:d.res.food, vi:'rFood', bi:'bFood'},
       {k:'moral',v:d.res.moral,vi:'rMoral',bi:'bMoral'},
@@ -823,7 +767,6 @@
     if(d.winOver) showWin(d.winRoc, d.winReason);
   }
 
-  /* ── 夜間步驟 ── */
   function renderSteps(cur){
     document.getElementById('nightSteps').innerHTML=NIGHT_STEPS.map((s,i)=>{
       const ord=i+1, done=cur===-1||ord<cur, active=ord===cur;
@@ -834,7 +777,6 @@
     }).join('');
   }
 
-  /* ── Vote grid ── */
   function renderVoteGrid(){
     document.getElementById('voteGrid').innerHTML=VOTE_ACTS.map(a=>`
       <button class="vopt host-ctrl${selVote===a.id?' sel':''}" onclick="selVote=${a.id};renderVoteGrid()">
@@ -845,7 +787,6 @@
     });
   }
 
-  /* ── Players ── */
   function renderPlayers(players, slots){
     if(!players)return;
     const seatName={};
@@ -874,7 +815,6 @@
     }).join('');
   }
 
-  /* ── Online list ── */
   function renderOnline(players){
     document.getElementById('onlineList').innerHTML=players.map(p=>`
       <div class="onl">
@@ -885,7 +825,6 @@
       </div>`).join('');
   }
 
-  /* ── Log ── */
   function renderLog(logs){
     document.getElementById('logList').innerHTML=logs.map(l=>`
       <div class="log-e ${l.type}"><span class="log-t">R${l.round}</span>${l.msg}</div>`).join('');
@@ -905,7 +844,6 @@
     ws.send(JSON.stringify({type:'chat',text:t}));inp.value='';
   }
 
-  /* ── Win ── */
   function showWin(roc,reason){
     document.getElementById('winG').textContent=roc?'':'';
     document.getElementById('winT').textContent=roc?'金門陣營勝利！':'共匪陣營勝利！';
@@ -914,7 +852,6 @@
     if(!roc&&window._cannonFire)_cannonFire();
   }
 
-  /* ── Commands ── */
   function sendCmd(cmd,extra){
     if(!ws||ws.readyState!==1)return;
     ws.send(JSON.stringify({type:'cmd',cmd,...(extra||{})}));
@@ -933,7 +870,6 @@
   }
   function clearVote(){selVote=null;renderVoteGrid();}
 
-  /* ── Tabs ── */
   function switchTab(t,btn){
     document.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
     document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
@@ -941,7 +877,6 @@
     btn.classList.add('on');
   }
 
-  /* ── Card select ── */
   function openCardSelect(){
     document.getElementById('card-ov').classList.add('show');
     renderCardGrid();

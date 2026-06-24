@@ -12,5 +12,6 @@ cp -r resources "$OUT/" 2>/dev/null || true
 echo "啟動 Server..."
 echo ""
 # Usage: ./run.sh [port] [--silent]
+# 預設 port: 8766 (HTTP + WebSocket 共用同一 port)
 cd "$OUT"
 java -cp . jinmen.Main "$@"

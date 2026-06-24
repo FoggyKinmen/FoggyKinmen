@@ -7,7 +7,7 @@ public class Main {
     public static boolean CONSOLE_VISIBLE = true;
 
     public static void main(String[] args) throws Exception {
-        int port = 8765;
+        int port = 8766;
 
         for (String arg : args) {
             if (arg.equals("--silent")) {
